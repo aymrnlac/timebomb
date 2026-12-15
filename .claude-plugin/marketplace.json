@@ -1,0 +1,14 @@
+{
+  "name": "timebomb",
+  "owner": {
+    "name": "aymrnlac"
+  },
+  "plugins": [
+    {
+      "name": "timebomb",
+      "source": "./",
+      "description": "Scan repositories for expired or expiring dates, JWTs, X.509 certificates, hardcoded test years, and EOL CI runners using the live UTC clock.",
+      "version": "0.1.0"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "note": "Unsigned dummy JWT fixture (alg=none, zero secrets) for timebomb demo.",
+  "dummy_unsigned_jwt": "eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiJkZW1vLWV4YW1wbGUiLCJleHAiOjE3NjcyMjU2MDB9."
+}

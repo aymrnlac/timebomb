@@ -1,0 +1,20 @@
+{
+  "name": "timebomb",
+  "version": "0.1.0",
+  "description": "Scan repositories for expired or expiring dates, JWTs, X.509 certificates, hardcoded test years, and EOL CI runners using the live UTC clock.",
+  "author": {
+    "name": "aymrnlac"
+  },
+  "homepage": "https://github.com/aymrnlac/timebomb",
+  "repository": "https://github.com/aymrnlac/timebomb",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "agent-skills",
+    "expiration",
+    "certificates",
+    "jwt",
+    "eol",
+    "ci"
+  ]
+}
