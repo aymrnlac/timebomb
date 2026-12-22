@@ -1,40 +1,39 @@
 # timebomb
 
-A zero-dependency Claude Code Agent Skill and Python 3.12+ CLI that scans repositories for expired or soon-expiring dates, JWTs, X.509 PEM certificates, hardcoded test years, and end-of-life CI runners/runtimes against the authoritative live UTC clock.
+AI coding assistants are terrible at knowing what day it is. Ask whether a certificate, JWT token, comment deadline, or GitHub Actions runner is expired, and they often guess from their training date instead of today's clock.
 
-LLMs routinely misjudge whether a date, certificate, deprecation window, or GitHub Actions runner is expired because they anchor on training cutoffs instead of wall-clock time. `timebomb` enforces one rule: run the scanner first, quote its `CLOCK:` line verbatim, and act on deterministic evidence.
+`timebomb` fixes that with one rule: check the real UTC system clock first, print `CLOCK: today is YYYY-MM-DD (UTC)`, and scan your repo for anything already expired or about to expire.
 
-## Install
+Works as a **Claude Code skill** or a standalone zero-dependency Python 3.12+ CLI.
 
-### 1. Skills CLI (`npx skills`)
+## Install in Claude Code
 
 ```bash
+# Option 1: Skills CLI
 npx skills add aymrnlac/timebomb
 ```
 
-### 2. Claude Code Plugin Marketplace
-
 ```text
+# Option 2: Inside Claude Code
 /plugin marketplace add aymrnlac/timebomb
 /plugin install timebomb@timebomb
 ```
 
-### 3. Manual Copy
-
 ```bash
+# Option 3: Manual copy
 git clone https://github.com/aymrnlac/timebomb.git
 cp -r timebomb/skills/timebomb ~/.claude/skills/timebomb
 ```
 
-## Quick Start
+## Try it on the bundled examples
 
-Run the scanner directly (Python 3.12+ standard library only, offline, read-only):
+Requires Python 3.12+ (standard library only, offline, read-only):
 
 ```bash
 python skills/timebomb/scripts/timebomb.py --today 2026-12-15 --ext-check examples
 ```
 
-Verified output on `examples/`:
+Output:
 
 ```text
 CLOCK: today is 2026-12-15 (UTC)
@@ -47,28 +46,28 @@ CLOCK: today is 2026-12-15 (UTC)
 SUMMARY: 5 expired, 1 warning(s), 0 info (6 total)
 ```
 
-## What It Detects
+Leave off `--today` when scanning your own repo so it uses today's real UTC date.
 
-1. **Expiry-cued dates**: ISO (`YYYY-MM-DD`) and `DD Mon YYYY` dates within 120 characters of expiry cues (`expire`, `until`, `deprecated`, `remove after`, `sunset`, `valid through`, `deadline`, and common task markers).
-2. **JWT claims**: Decodes base64url payloads of JWT-shaped strings (`eyJ...`) to inspect `exp` and `nbf` UTC epoch timestamps without echoing raw signatures.
-3. **X.509 PEM certificates**: Pure-stdlib ASN.1 DER parser for `-----BEGIN CERTIFICATE-----` blocks reading `TBSCertificate -> Validity -> notAfter` (`UTCTime` and `GeneralizedTime`).
-4. **Hardcoded test years**: Test files with hardcoded `202x` date constructors (`new Date('...')`, `datetime(2026, ...)`, etc.), reported as `INFO` only.
-5. **EOL CI runners and runtimes (`--ext-check`)**: GitHub Actions `runs-on`, `node-version`, and `python-version` checked against an embedded offline EOL table stamped with `TABLE_AS_OF = "2026-12-15"` that self-warns when older than 400 days (see [eol-sources.md](skills/timebomb/references/eol-sources.md)).
+## What it scans for
 
-## CLI Options & Exit Codes
+- **Expiring comments and deadlines:** Dates like `2026-11-01` or `01 Nov 2026` near words like `expire`, `remove after`, `deprecated`, `sunset`, or `valid through`.
+- **JWT tokens in fixtures or config:** Decodes the payload to read `exp` and `nbf` timestamps without printing secret signatures.
+- **PEM SSL certificates:** Parses the `notAfter` expiry date straight from `-----BEGIN CERTIFICATE-----` blocks using pure Python stdlib.
+- **Hardcoded years in tests:** Flags test files with `new Date('...')` or `datetime(2026, ...)` as `INFO` so you notice tests that might break next year.
+- **End-of-life CI runners and runtimes (`--ext-check`):** Flags old `ubuntu-20.04`, Node, and Python versions against an offline EOL table (which warns you if the table itself is more than 400 days old; see [eol-sources.md](skills/timebomb/references/eol-sources.md)).
+
+## Options and exit codes
 
 ```text
-usage: timebomb.py [--today YYYY-MM-DD] [--within DAYS] [--ext-check]
-                   [--format text|json | --json] [PATH ...]
+python skills/timebomb/scripts/timebomb.py [--today YYYY-MM-DD] [--within DAYS] [--ext-check] [--format text|json] [PATH ...]
 ```
 
-- `--today YYYY-MM-DD`: override UTC today for deterministic testing or historical replay.
-- `--within DAYS`: warn on items expiring within `DAYS` (default `90`).
-- `--ext-check`: enable GitHub Actions runner/runtime EOL checks and table staleness check.
-- `--format text|json` (or `--json`): text or machine-readable JSON output (both include the authoritative `CLOCK:` line).
-- Exit codes: `0` no expired items (clean, or only `WARN`/`INFO`); `1` at least one `EXPIRED` finding; `2` invalid CLI usage or missing path.
+- `--within DAYS`: warn about items expiring within this many days (default `90`).
+- `--ext-check`: also check GitHub Actions runner and runtime versions.
+- `--format json` (or `--json`): machine-readable output.
+- Exit codes: `0` nothing expired, `1` at least one expired item found, `2` bad arguments or missing path.
 
-## Development
+## Running the tests
 
 ```bash
 python -m unittest discover -s tests -v
@@ -76,4 +75,4 @@ python -m unittest discover -s tests -v
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
