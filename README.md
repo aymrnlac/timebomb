@@ -6,6 +6,12 @@ AI coding assistants are terrible at knowing what day it is. Ask whether a certi
 
 Works as a **Claude Code skill** or a standalone zero-dependency Python 3.12+ CLI.
 
+## Video walkthrough
+
+Watch the 48-second toolkit explainer (`timebomb` appears at `0:36`):
+
+https://github.com/user-attachments/assets/3174f9c0-a9b6-4846-af2a-9958787c93bb
+
 ## Install in Claude Code
 
 ```bash
